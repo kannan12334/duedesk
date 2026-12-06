@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load duedesk_extras %}
+{% block title %}Upcoming{% endblock %}
+{% block heading %}Upcoming payments{% endblock %}
+{% block subheading %}{{ total_next30|money }} due in the next 30 days{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <form method="post" action="{% url 'send_reminders' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'upcoming' %}">
+    <button class="btn btn-soft"><i class="bi bi-envelope-paper"></i>Email me my reminders now</button></form>
+</div>
+{% for group in groups %}
+<section class="group g-{{ group.key }}">
+  <div class="group-head"><h2>{{ group.title }}</h2><span>{{ group.items|length }} · {{ group.total|money }}</span></div>
+  <div class="card rows">{% for expense in group.items %}{% include "expenses/_row.html" %}{% endfor %}</div>
+</section>
+{% empty %}
+<section class="empty card"><div class="empty-art"><span class="dtile ok"><b>OK</b><i>✓</i></span></div>
+  <h2>No active payments to track</h2><p>Add a recurring expense and its due dates will appear here.</p>
+  <a class="btn btn-primary" href="{% url 'expense_create' %}"><i class="bi bi-plus-lg"></i>Add expense</a></section>
+{% endfor %}
+{% endblock %}

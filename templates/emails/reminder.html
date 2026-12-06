@@ -1,0 +1,18 @@
+{% load duedesk_extras %}<!doctype html><html><body style="margin:0;background:#0e1330;padding:32px 12px;font-family:Segoe UI,Arial,sans-serif;">
+<table role="presentation" width="100%" style="max-width:560px;margin:0 auto;background:#161c40;border-radius:20px;overflow:hidden;border:1px solid #2a3166;">
+<tr><td style="padding:28px 28px 8px;background:linear-gradient(135deg,#7c5cff,#ff6b8b);color:#fff;">
+  <div style="font-size:13px;opacity:.85;letter-spacing:.3px;">DueDesk reminder</div>
+  <div style="font-size:24px;font-weight:700;margin-top:4px;">{{ count }} payment{{ count|pluralize }} coming up</div>
+  <div style="font-size:15px;margin:6px 0 20px;opacity:.95;">{{ total|money }} in total</div></td></tr>
+<tr><td style="padding:12px 28px 8px;">
+{% for row in rows %}
+<table role="presentation" width="100%" style="border-bottom:1px solid #2a3166;padding:14px 0;"><tr>
+ <td width="54" valign="top"><div style="width:48px;border-radius:10px;overflow:hidden;text-align:center;background:#eef0ff;">
+   <div style="background:{% if row.days < 0 %}#ff5c7a{% elif row.days <= 1 %}#ffb020{% else %}#7c5cff{% endif %};color:#fff;font-size:10px;font-weight:700;padding:3px 0;">{{ row.expense.next_due_date|date:"M"|upper }}</div>
+   <div style="color:#161c40;font-size:20px;font-weight:800;padding:3px 0 5px;">{{ row.expense.next_due_date|date:"d" }}</div></div></td>
+ <td valign="top" style="color:#eef0ff;"><div style="font-weight:700;font-size:15px;">{{ row.expense.category.icon }} {{ row.expense.name }}</div>
+   <div style="font-size:13px;color:{% if row.days < 0 %}#ff8da1{% elif row.days <= 1 %}#ffc857{% else %}#98a0c8{% endif %};margin-top:2px;">{% if row.days < 0 %}Overdue by {{ row.days|cut:"-" }} day(s){% elif row.days == 0 %}Due today{% elif row.days == 1 %}Due tomorrow{% else %}Due in {{ row.days }} days{% endif %}</div></td>
+ <td align="right" valign="top" style="color:#fff;font-weight:700;font-size:16px;">{{ row.expense.amount|money }}</td></tr></table>
+{% endfor %}</td></tr>
+<tr><td style="padding:18px 28px 30px;" align="center"><a href="{{ site_url }}" style="display:inline-block;background:#7c5cff;color:#fff;text-decoration:none;font-weight:700;padding:12px 26px;border-radius:12px;">Open DueDesk</a>
+<div style="color:#98a0c8;font-size:12px;margin-top:18px;">You can switch reminders off per expense from its edit page.</div></td></tr></table></body></html>

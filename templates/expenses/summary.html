@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load duedesk_extras %}
+{% block title %}Spending summary{% endblock %}
+{% block heading %}Spending summary{% endblock %}
+{% block subheading %}What your recurring expenses really cost{% endblock %}
+{% block content %}
+<section class="stats">
+  <article class="stat stat-hero"><span class="stat-label">Monthly total</span><strong class="stat-num" data-count="{{ monthly|stringformat:'.2f' }}">{{ monthly|money }}</strong><span class="stat-foot">across {{ active_count }} active expense{{ active_count|pluralize }}</span>
+    <svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C20 34 30 12 50 16 S80 30 95 12 S112 10 120 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></article>
+  <article class="stat"><span class="stat-ico ico-violet"><i class="bi bi-calendar-range"></i></span><span class="stat-label">Yearly total</span><strong class="stat-num" data-count="{{ yearly|stringformat:'.2f' }}">{{ yearly|money0 }}</strong></article>
+  <article class="stat"><span class="stat-ico ico-amber"><i class="bi bi-sun"></i></span><span class="stat-label">Per day</span><strong class="stat-num">{{ daily|money }}</strong></article>
+  <article class="stat"><span class="stat-ico ico-mint"><i class="bi bi-cash-stack"></i></span><span class="stat-label">All-time paid</span><strong class="stat-num">{{ paid_total|money0 }}</strong></article>
+</section>
+
+<section class="cols">
+  <div class="card span-2">
+    <div class="card-head"><h2>Category-wise spending</h2></div>
+    {% if breakdown %}
+    <div class="bars">
+      {% for b in breakdown %}
+      <div class="bar-row" style="--c:{{ b.color }}">
+        <div class="bar-label"><span>{{ b.icon }} {{ b.name }} <small>· {{ b.count }}</small></span><span><b>{{ b.monthly|money }}</b> /mo <small>({{ b.pct }}%)</small></span></div>
+        <div class="bar"><i style="width:{{ b.pct }}%"></i></div>
+        <small class="muted">{{ b.yearly|money }} per year</small>
+      </div>{% endfor %}
+    </div>
+    {% else %}<p class="muted pad">Add some active expenses to see your breakdown.</p>{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Share by category</h2></div>
+    <div class="chart-box"><canvas id="catChart"></canvas><div class="chart-center"><small>per month</small><b>{{ monthly|money0 }}</b></div></div>
+  </div>
+</section>
+
+<section class="cols">
+  <div class="card span-2">
+    <div class="card-head"><h2>Payments made, last 12 months</h2><small class="muted">avg {{ avg_paid|floatformat:0 }} / active month</small></div>
+    <div class="chart-wide"><canvas id="trendChart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Biggest expenses</h2></div>
+    <ul class="feed">
+      {% for expense in top %}<li><span class="feed-ico" style="--c:{{ expense.category.color }}">{{ expense.category.icon }}</span>
+        <div><b>{{ expense.name }}</b><small>{{ expense.get_frequency_display }} · {{ expense.amount|money }}</small></div><em>{{ expense.monthly_cost|money }}<small>/mo</small></em></li>
+      {% empty %}<li class="muted">Nothing to rank yet.</li>{% endfor %}
+    </ul>
+    {% if by_freq %}<div class="freq">{% for label, n in by_freq %}<span class="pill">{{ label }} · {{ n }}</span>{% endfor %}</div>{% endif %}
+  </div>
+</section>
+{{ chart_cat|json_script:"chartCat" }}{{ chart_trend|json_script:"chartTrend" }}
+{% endblock %}

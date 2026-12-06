@@ -1,0 +1,16 @@
+{% extends "accounts/_authshell.html" %}
+{% block title %}Create account{% endblock %}
+{% block authcard %}
+<h1>Create your account</h1>
+<p class="muted">It takes under a minute. Add your first bill right after.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% for field in form %}
+  <label class="field"><span>{{ field.label }}</span>{{ field }}
+    {% if field.help_text and not field.errors and field.name == 'email' %}<small class="hint">{{ field.help_text }}</small>{% endif %}
+    {% for error in field.errors %}<small class="err">{{ error }}</small>{% endfor %}</label>
+  {% endfor %}
+  <button class="btn btn-primary btn-block btn-lg">Create account</button>
+</form>
+<p class="swap">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}{% load duedesk_extras %}
+{% block title %}My expenses{% endblock %}
+{% block heading %}My expenses{% endblock %}
+{% block subheading %}Everything that repeats, in one place{% endblock %}
+{% block content %}
+<form class="filters card" method="get">
+  <div class="tabs">
+    <a class="{% if status == 'active' %}on{% endif %}" href="?status=active">Active <span>{{ counts.active }}</span></a>
+    <a class="{% if status == 'paused' %}on{% endif %}" href="?status=paused">Paused <span>{{ counts.paused }}</span></a>
+    <a class="{% if status == 'cancelled' %}on{% endif %}" href="?status=cancelled">Cancelled <span>{{ counts.cancelled }}</span></a>
+    <a class="{% if status == '' %}on{% endif %}" href="?status=">All</a>
+  </div>
+  <input type="hidden" name="status" value="{{ status }}">
+  <div class="filter-row">
+    <label class="inline-search"><i class="bi bi-search"></i><input class="input" type="search" name="q" value="{{ q }}" placeholder="Search by name, note or category"></label>
+    <select class="input" name="category" onchange="this.form.submit()">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c.pk }}" {% if selected_category == c.pk %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>{% endfor %}
+    </select>
+    <select class="input" name="frequency" onchange="this.form.submit()">
+      <option value="">Any frequency</option>
+      {% for v, l in frequencies %}<option value="{{ v }}" {% if freq == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+    <select class="input" name="sort" onchange="this.form.submit()">
+      <option value="due" {% if sort == 'due' %}selected{% endif %}>Sort: next due</option>
+      <option value="amount" {% if sort == 'amount' %}selected{% endif %}>Sort: amount</option>
+      <option value="name" {% if sort == 'name' %}selected{% endif %}>Sort: name</option>
+      <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Sort: newest</option>
+    </select>
+    <button class="btn btn-soft">Apply</button>
+    {% if filtered %}<a class="btn btn-ghost" href="{% url 'expense_list' %}">Clear</a>{% endif %}
+  </div>
+</form>
+
+<div class="result-bar"><span>{{ items|length }} result{{ items|length|pluralize }}</span>
+  <span>Monthly cost of active results: <b>{{ result_monthly|money }}</b></span></div>
+
+{% if items %}
+<section class="grid-cards">
+  {% for expense in items %}
+  <article class="xcard status-{{ expense.status }}" style="--c:{{ expense.category.color }}">
+    <div class="xcard-top">
+      {% include "expenses/_tile.html" %}
+      <div class="xcard-title">
+        <a href="{% url 'expense_detail' expense.pk %}">{{ expense.name }}</a>
+        <span><i class="dot"></i>{{ expense.category.icon }} {{ expense.category.name }}</span>
+      </div>
+      <span class="badge badge-{{ expense.status }}">{{ expense.get_status_display }}</span>
+    </div>
+    <div class="xcard-amt"><b>{{ expense.amount|money }}</b><small>/ {{ expense.get_frequency_display|lower }}</small></div>
+    <div class="xcard-meta">
+      <span><i class="bi bi-calendar-event"></i>{{ expense.next_due_date|date:"d M Y" }}</span>
+      <span class="chip chip-{{ expense.due_state }}">{{ expense.due_text }}</span>
+    </div>
+    <div class="xcard-meta muted"><span>≈ {{ expense.monthly_cost|money }} / month</span>{% if expense.email_reminder and expense.is_active %}<span><i class="bi bi-envelope-check"></i>{{ expense.remind_days_before }}d before</span>{% endif %}</div>
+    <div class="xcard-actions">
+      {% if expense.is_active %}
+      <button type="button" class="btn btn-success btn-sm js-pay" data-action="{% url 'expense_pay' expense.pk %}" data-name="{{ expense.name }}"
+        data-amount="{{ expense.amount|stringformat:'.2f' }}" data-due="{{ expense.next_due_date|date:'d M Y' }}"><i class="bi bi-check2"></i>Paid</button>
+      {% endif %}
+      <a class="icon-btn sm" href="{% url 'expense_edit' expense.pk %}" title="Edit"><i class="bi bi-pencil"></i></a>
+      {% if expense.status == 'active' %}
+      <form method="post" action="{% url 'expense_pause' expense.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="icon-btn sm" title="Pause"><i class="bi bi-pause-fill"></i></button></form>
+      {% elif expense.status == 'paused' %}
+      <form method="post" action="{% url 'expense_resume' expense.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="icon-btn sm" title="Resume"><i class="bi bi-play-fill"></i></button></form>
+      {% endif %}
+      {% if expense.status != 'cancelled' %}
+      <form method="post" action="{% url 'expense_cancel' expense.pk %}" data-confirm="Cancel “{{ expense.name }}”? Its history is kept.">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="icon-btn sm danger" title="Cancel"><i class="bi bi-x-circle"></i></button></form>
+      {% endif %}
+      <form method="post" action="{% url 'expense_delete' expense.pk %}" data-confirm="Delete “{{ expense.name }}” and all its payment history? This can't be undone.">{% csrf_token %}<button class="icon-btn sm danger" title="Delete"><i class="bi bi-trash3"></i></button></form>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<section class="empty card">
+  <div class="empty-art"><span class="dtile idle"><b>—</b><i>?</i></span></div>
+  <h2>{% if filtered %}No expenses match these filters{% else %}No expenses here yet{% endif %}</h2>
+  <p>{% if filtered %}Try a different search or clear the filters.{% else %}Add a subscription, bill or membership and it will show up here.{% endif %}</p>
+  <a class="btn btn-primary" href="{% url 'expense_create' %}"><i class="bi bi-plus-lg"></i>Add expense</a>
+</section>
+{% endif %}
+{% endblock %}

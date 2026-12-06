@@ -1,0 +1,81 @@
+{% extends "base.html" %}{% load duedesk_extras %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Hi {{ user.username }} 👋{% endblock %}
+{% block subheading %}{{ today|date:"l, d F Y" }}{% if week_count %} · {{ week_count }} payment{{ week_count|pluralize }} due this week{% else %} · nothing due this week{% endif %}{% endblock %}
+{% block content %}
+{% if overdue %}
+<div class="alert alert-warn"><i class="bi bi-exclamation-triangle-fill"></i>
+  <div><b>{{ overdue|length }} overdue payment{{ overdue|length|pluralize }}</b> — {% for expense in overdue|slice:":3" %}{{ expense.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. Mark them paid once settled.</div>
+  <a href="{% url 'upcoming' %}" class="btn btn-ghost btn-sm">Review</a></div>
+{% endif %}
+
+{% if not total_expenses %}
+<section class="empty card">
+  <div class="empty-art"><span class="dtile ok"><b>NEW</b><i>+</i></span></div>
+  <h2>Add your first recurring expense</h2>
+  <p>Start with something that renews every month, such as Netflix, your gym or the electricity bill. We'll track the date and remind you.</p>
+  <a class="btn btn-primary btn-lg" href="{% url 'expense_create' %}"><i class="bi bi-plus-lg"></i>Add expense</a>
+</section>
+{% else %}
+<section class="stats">
+  <article class="stat stat-hero">
+    <span class="stat-label">Monthly recurring spend</span>
+    <strong class="stat-num" data-count="{{ monthly|stringformat:'.2f' }}">{{ monthly|money }}</strong>
+    <span class="stat-foot">≈ {{ yearly|money0 }} every year</span>
+    <svg class="spark" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 32 C20 30 25 14 45 18 S75 34 90 16 S110 8 120 6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+  </article>
+  <article class="stat">
+    <span class="stat-ico ico-mint"><i class="bi bi-collection"></i></span>
+    <span class="stat-label">Active expenses</span>
+    <strong class="stat-num" data-count="{{ active_count }}" data-int="1">{{ active_count }}</strong>
+    <span class="stat-foot">{{ total_expenses }} in total</span>
+  </article>
+  <article class="stat">
+    <span class="stat-ico ico-amber"><i class="bi bi-hourglass-split"></i></span>
+    <span class="stat-label">Due in 7 days</span>
+    <strong class="stat-num" data-count="{{ week_total|stringformat:'.2f' }}">{{ week_total|money0 }}</strong>
+    <span class="stat-foot">{{ week_count }} payment{{ week_count|pluralize }}</span>
+  </article>
+  <article class="stat">
+    <span class="stat-ico ico-sky"><i class="bi bi-wallet2"></i></span>
+    <span class="stat-label">Paid this month</span>
+    <strong class="stat-num" data-count="{{ paid_month|stringformat:'.2f' }}">{{ paid_month|money0 }}</strong>
+    <span class="stat-foot">{{ today|date:"F Y" }}</span>
+  </article>
+</section>
+
+<section class="cols">
+  <div class="card span-2">
+    <div class="card-head"><h2>Upcoming payments</h2><a href="{% url 'upcoming' %}" class="link">See all</a></div>
+    <div class="rows">
+      {% for expense in upcoming_list %}{% include "expenses/_row.html" %}
+      {% empty %}<p class="muted pad">Nothing due in the next 30 days. Enjoy the calm ✨</p>{% endfor %}
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Where your money goes</h2></div>
+    <div class="chart-box"><canvas id="catChart" aria-label="Spending by category"></canvas>
+      <div class="chart-center"><small>per month</small><b>{{ monthly|money0 }}</b></div></div>
+    <ul class="legend">
+      {% for b in breakdown %}<li><i style="background:{{ b.color }}"></i>{{ b.icon }} {{ b.name }}<span>{{ b.pct }}%</span></li>{% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="cols">
+  <div class="card span-2">
+    <div class="card-head"><h2>Paid over the last 6 months</h2><a href="{% url 'summary' %}" class="link">Full summary</a></div>
+    <div class="chart-wide"><canvas id="trendChart" aria-label="Payments per month"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Recent payments</h2><a href="{% url 'payments' %}" class="link">History</a></div>
+    <ul class="feed">
+      {% for p in recent %}<li><span class="feed-ico" style="--c:{{ p.expense.category.color }}">{{ p.expense.category.icon }}</span>
+        <div><b>{{ p.expense.name }}</b><small>{{ p.paid_on|date:"d M Y" }}</small></div><em>{{ p.amount|money }}</em></li>
+      {% empty %}<li class="muted">No payments yet. Hit “Paid” on an expense to start your history.</li>{% endfor %}
+    </ul>
+  </div>
+</section>
+{{ chart_cat|json_script:"chartCat" }}{{ chart_trend|json_script:"chartTrend" }}
+{% endif %}
+{% endblock %}

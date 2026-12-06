@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block auth %}
+<div class="auth">
+  <section class="auth-hero">
+    <a class="brand" href="/"><span class="brand-mark"><i class="bi bi-calendar2-check-fill"></i></span><span class="brand-name">DueDesk</span></a>
+    <div class="hero-copy">
+      <h2>Every bill, on your radar.<br>Nothing renews by surprise.</h2>
+      <p>Track subscriptions, utilities, insurance and more in one calm place. We email you before money leaves your account.</p>
+    </div>
+    <div class="hero-cards" aria-hidden="true">
+      <div class="mini mini-a"><span class="dtile ok"><b>JUN</b><i>14</i></span><div><strong>Netflix</strong><small>Due in 3 days</small></div><em>₹649</em></div>
+      <div class="mini mini-b"><span class="dtile soon"><b>JUN</b><i>12</i></span><div><strong>Electricity</strong><small>Due tomorrow</small></div><em>₹1,850</em></div>
+      <div class="mini mini-c"><span class="dtile paid"><b>JUN</b><i>09</i></span><div><strong>Broadband</strong><small>Paid ✓</small></div><em>₹999</em></div>
+    </div>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">{% block authcard %}{% endblock %}</div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% load duedesk_extras %}
+{% block title %}{{ expense.name }}{% endblock %}
+{% block heading %}{{ expense.name }}{% endblock %}
+{% block subheading %}{{ expense.category.icon }} {{ expense.category.name }} · {{ expense.get_frequency_display }}{% endblock %}
+{% block content %}
+<section class="detail-hero card state-{{ expense.due_state }}" style="--c:{{ expense.category.color }}">
+  <div class="dh-left">
+    {% include "expenses/_tile.html" %}
+    <div>
+      <span class="badge badge-{{ expense.status }}">{{ expense.get_status_display }}</span>
+      <div class="dh-amt">{{ expense.amount|money }} <small>/ {{ expense.get_frequency_display|lower }}</small></div>
+      <span class="chip chip-{{ expense.due_state }}">{{ expense.due_text }}{% if expense.is_active %} · {{ expense.next_due_date|date:"d M Y" }}{% endif %}</span>
+    </div>
+  </div>
+  <div class="dh-actions">
+    {% if expense.is_active %}<button type="button" class="btn btn-success js-pay" data-action="{% url 'expense_pay' expense.pk %}" data-name="{{ expense.name }}"
+      data-amount="{{ expense.amount|stringformat:'.2f' }}" data-due="{{ expense.next_due_date|date:'d M Y' }}"><i class="bi bi-check2"></i>Mark as paid</button>{% endif %}
+    <a class="btn btn-soft" href="{% url 'expense_edit' expense.pk %}"><i class="bi bi-pencil"></i>Edit</a>
+    {% if expense.status == 'active' %}<form method="post" action="{% url 'expense_pause' expense.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-soft"><i class="bi bi-pause-fill"></i>Pause</button></form>
+    {% elif expense.status == 'paused' %}<form method="post" action="{% url 'expense_resume' expense.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-soft"><i class="bi bi-play-fill"></i>Resume</button></form>{% endif %}
+    {% if expense.status != 'cancelled' %}<form method="post" action="{% url 'expense_cancel' expense.pk %}" data-confirm="Cancel “{{ expense.name }}”? Its history is kept.">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-soft danger"><i class="bi bi-x-circle"></i>Cancel</button></form>{% endif %}
+    <form method="post" action="{% url 'expense_delete' expense.pk %}" data-confirm="Delete “{{ expense.name }}” and all its payment history? This can't be undone.">{% csrf_token %}<button class="btn btn-ghost danger"><i class="bi bi-trash3"></i></button></form>
+  </div>
+</section>
+
+<section class="stats stats-3">
+  <article class="stat"><span class="stat-label">Monthly cost</span><strong class="stat-num">{{ expense.monthly_cost|money }}</strong></article>
+  <article class="stat"><span class="stat-label">Yearly cost</span><strong class="stat-num">{{ expense.yearly_cost|money0 }}</strong></article>
+  <article class="stat"><span class="stat-label">Paid so far</span><strong class="stat-num">{{ paid_total|money0 }}</strong><span class="stat-foot">{{ payments|length }} payment{{ payments|length|pluralize }}</span></article>
+</section>
+
+<section class="cols">
+  <div class="card span-2">
+    <div class="card-head"><h2>Payment history</h2></div>
+    {% if payments %}
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Paid on</th><th>For due date</th><th>Note</th><th class="r">Amount</th></tr></thead>
+      <tbody>{% for p in payments %}<tr><td>{{ p.paid_on|date:"d M Y" }}</td><td>{{ p.due_date|date:"d M Y" }}</td><td class="muted">{{ p.note|default:"—" }}</td><td class="r"><b>{{ p.amount|money }}</b></td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="muted pad">No payments recorded for this expense yet.</p>{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>Details</h2></div>
+    <dl class="dl">
+      <dt>Started</dt><dd>{{ expense.start_date|date:"d M Y" }}</dd>
+      <dt>Next due</dt><dd>{{ expense.next_due_date|date:"d M Y" }}</dd>
+      <dt>Reminder</dt><dd>{% if expense.email_reminder %}{{ expense.remind_days_before }} day{{ expense.remind_days_before|pluralize }} before{% else %}Off{% endif %}</dd>
+      <dt>Notes</dt><dd>{{ expense.notes|default:"—" }}</dd>
+    </dl>
+  </div>
+</section>
+{% endblock %}

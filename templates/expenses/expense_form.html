@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load duedesk_extras %}
+{% block title %}{% if mode == 'new' %}Add expense{% else %}Edit expense{% endif %}{% endblock %}
+{% block heading %}{% if mode == 'new' %}Add recurring expense{% else %}Edit {{ expense.name }}{% endif %}{% endblock %}
+{% block subheading %}Tell us what repeats and when it's next due{% endblock %}
+{% block content %}
+<div class="form-layout">
+  <form method="post" class="card form-card" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="grid-2">
+      {% for f in form %}
+        {% if f.name == 'email_reminder' %}
+          <label class="switch span-full"><input type="checkbox" name="{{ f.html_name }}" id="{{ f.id_for_label }}" {% if f.value %}checked{% endif %}>
+            <i></i><span><b>{{ f.label }}</b><small>One digest email per day, only while the payment is inside its reminder window.</small></span></label>
+        {% else %}
+          <label class="field {% if f.name == 'name' or f.name == 'notes' %}span-full{% endif %}"><span>{{ f.label }}</span>{{ f }}
+            {% for err in f.errors %}<small class="err">{{ err }}</small>{% endfor %}</label>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{% if mode == 'edit' %}{% url 'expense_detail' expense.pk %}{% else %}{% url 'expense_list' %}{% endif %}">Cancel</a>
+      <button class="btn btn-primary btn-lg"><i class="bi bi-check-lg"></i>{% if mode == 'new' %}Add expense{% else %}Save changes{% endif %}</button>
+    </div>
+  </form>
+
+  <aside class="preview" aria-label="Live preview">
+    <p class="muted">Live preview</p>
+    <article class="xcard" id="pvCard" style="--c:#7c5cff">
+      <div class="xcard-top">
+        <span class="dtile ok" id="pvTile"><b>—</b><i>--</i></span>
+        <div class="xcard-title"><a id="pvName">Your expense</a><span><i class="dot"></i><span id="pvCat">Category</span></span></div>
+      </div>
+      <div class="xcard-amt"><b id="pvAmt">₹0.00</b><small id="pvFreq">/ monthly</small></div>
+      <div class="xcard-meta"><span class="chip chip-ok" id="pvChip">Pick a due date</span></div>
+      <div class="xcard-meta muted"><span id="pvMonthly">≈ ₹0.00 / month</span><span id="pvYearly">≈ ₹0.00 / year</span></div>
+    </article>
+    <p class="hint">Tip: set the <b>next due date</b> to the date your next payment is actually charged. When you mark it paid we roll it forward automatically.</p>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}{{ category_info|json_script:"categoryInfo" }}<script>initExpenseForm();</script>{% endblock %}

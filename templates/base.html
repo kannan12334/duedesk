@@ -1,0 +1,112 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DueDesk{% endblock %} · DueDesk</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%237c5cff'/><path d='M18 22h28v26H18z' fill='white'/><path d='M18 22h28v8H18z' fill='%23ff6b8b'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script>try{var t=localStorage.getItem('dd-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+{% if user.is_authenticated %}
+{% with n=request.resolver_match.url_name %}
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark"><i class="bi bi-calendar2-check-fill"></i></span>
+      <span class="brand-name">DueDesk</span>
+    </a>
+    <nav class="nav">
+      <a href="{% url 'dashboard' %}" class="{% if n == 'dashboard' %}on{% endif %}"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+      <a href="{% url 'expense_list' %}" class="{% if n == 'expense_list' or n == 'expense_detail' or n == 'expense_edit' %}on{% endif %}"><i class="bi bi-collection-fill"></i>My expenses</a>
+      <a href="{% url 'upcoming' %}" class="{% if n == 'upcoming' %}on{% endif %}"><i class="bi bi-bell-fill"></i>Upcoming</a>
+      <a href="{% url 'payments' %}" class="{% if n == 'payments' %}on{% endif %}"><i class="bi bi-receipt-cutoff"></i>Payment history</a>
+      <a href="{% url 'summary' %}" class="{% if n == 'summary' %}on{% endif %}"><i class="bi bi-pie-chart-fill"></i>Spending summary</a>
+    </nav>
+    <a href="{% url 'expense_create' %}" class="btn btn-primary btn-block side-cta"><i class="bi bi-plus-lg"></i>Add expense</a>
+    <div class="side-foot">
+      <div class="who">
+        <span class="avatar">{{ user.username|slice:":1"|upper }}</span>
+        <span class="who-t"><b>{{ user.username }}</b><small>{{ user.email|default:"no email set" }}</small></span>
+      </div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+        <button class="icon-btn" title="Sign out" aria-label="Sign out"><i class="bi bi-box-arrow-right"></i></button>
+      </form>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menuBtn" aria-label="Menu"><i class="bi bi-list"></i></button>
+      <div class="page-head">
+        <h1>{% block heading %}{% endblock %}</h1>
+        <p>{% block subheading %}{% endblock %}</p>
+      </div>
+      <form class="search" action="{% url 'expense_list' %}" method="get" role="search">
+        <i class="bi bi-search"></i>
+        <input type="search" name="q" placeholder="Search expenses…" value="{{ request.GET.q }}" aria-label="Search expenses">
+        <input type="hidden" name="status" value="">
+      </form>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle theme"><i class="bi bi-moon-stars-fill"></i></button>
+    </header>
+
+    {% if messages %}
+    <div class="toasts" id="toasts">
+      {% for m in messages %}
+      <div class="toast {{ m.tags }}" role="status">
+        <i class="bi {% if m.tags == 'success' %}bi-check-circle-fill{% elif m.tags == 'error' %}bi-exclamation-octagon-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+        <span>{{ m }}</span><button type="button" class="toast-x" aria-label="Dismiss">&times;</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="content">{% block content %}{% endblock %}</div>
+  </main>
+</div>
+
+
+<div class="modal" id="payModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <button class="modal-x" type="button" data-close aria-label="Close">&times;</button>
+    <div class="modal-ico"><i class="bi bi-check2-circle"></i></div>
+    <h3 id="payTitle">Mark as paid</h3>
+    <p class="muted" id="payFor"></p>
+    <form method="post" id="payForm">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <div class="grid-2">
+        <label class="field"><span>Amount paid (₹)</span>
+          <input class="input" type="number" step="0.01" min="0.01" name="amount" id="payAmount" required></label>
+        <label class="field"><span>Paid on</span>
+          <input class="input" type="date" name="paid_on" id="payDate" required></label>
+      </div>
+      <label class="field"><span>Note (optional)</span>
+        <input class="input" type="text" name="note" maxlength="200" placeholder="e.g. paid via UPI"></label>
+      <p class="hint" id="payNext"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button class="btn btn-success"><i class="bi bi-check-lg"></i>Confirm payment</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endwith %}
+
+{% else %}
+{% block auth %}{% endblock %}
+{% endif %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

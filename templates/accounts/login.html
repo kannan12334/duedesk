@@ -1,0 +1,16 @@
+{% extends "accounts/_authshell.html" %}
+{% block title %}Sign in{% endblock %}
+{% block authcard %}
+<h1>Welcome back</h1>
+<p class="muted">Sign in to see what's due next.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if error_message %}<div class="alert alert-error">{{ error_message }}</div>{% endif %}
+  {% for field in form %}
+  <label class="field"><span>{{ field.label }}</span>{{ field }}{% for error in field.errors %}<small class="err">{{ error }}</small>{% endfor %}</label>
+  {% endfor %}
+  <input type="hidden" name="next" value="{{ next_url }}">
+  <button class="btn btn-primary btn-block btn-lg">Sign in</button>
+</form>
+<p class="swap">New to DueDesk? <a href="{% url 'register' %}">Create an account</a></p>
+{% endblock %}

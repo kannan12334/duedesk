@@ -1,0 +1,15 @@
+{% load duedesk_extras %}
+<div class="row-item state-{{ expense.due_state }}" style="--c: {{ expense.category.color }}">
+  {% include "expenses/_tile.html" %}
+  <div class="row-main">
+    <a href="{% url 'expense_detail' expense.pk %}" class="row-name">{{ expense.name }}</a>
+    <span class="row-sub"><span class="dot"></span>{{ expense.category.name }} · {{ expense.get_frequency_display }}</span>
+  </div>
+  <span class="chip chip-{{ expense.due_state }}">{{ expense.due_text }}</span>
+  <div class="row-amt">{{ expense.amount|money }}</div>
+  {% if expense.is_active %}
+  <button type="button" class="btn btn-soft btn-sm js-pay" data-action="{% url 'expense_pay' expense.pk %}"
+    data-name="{{ expense.name }}" data-amount="{{ expense.amount|stringformat:'.2f' }}" data-due="{{ expense.next_due_date|date:'d M Y' }}"
+    data-next="{{ expense.next_due_date|date:'d M Y' }}"><i class="bi bi-check2"></i>Paid</button>
+  {% endif %}
+</div>

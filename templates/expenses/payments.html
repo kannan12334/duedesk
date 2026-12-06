@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load duedesk_extras %}
+{% block title %}Payment history{% endblock %}
+{% block heading %}Payment history{% endblock %}
+{% block subheading %}{{ payment_count }} payment{{ payment_count|pluralize }} · {{ total|money }} in view{% if payment_count > 500 %} (showing the latest 500){% endif %}{% endblock %}
+{% block content %}
+<form class="filters card" method="get">
+  <div class="filter-row">
+    <label class="inline-search"><i class="bi bi-search"></i><input class="input" type="search" name="q" value="{{ q }}" placeholder="Search payments"></label>
+    <select class="input" name="category"><option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c.pk }}" {% if selected_category == c.pk %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>{% endfor %}</select>
+    <label class="date-f"><span>From</span><input class="input" type="date" name="from" value="{{ d_from }}"></label>
+    <label class="date-f"><span>To</span><input class="input" type="date" name="to" value="{{ d_to }}"></label>
+    <button class="btn btn-soft">Filter</button>
+    {% if filtered %}<a class="btn btn-ghost" href="{% url 'payments' %}">Clear</a>{% endif %}
+    <a class="btn btn-ghost" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=csv"><i class="bi bi-download"></i>CSV</a>
+  </div>
+</form>
+{% if payments %}
+<div class="card"><div class="table-wrap"><table class="table">
+  <thead><tr><th>Paid on</th><th>Expense</th><th>Category</th><th>For due date</th><th>Note</th><th class="r">Amount</th></tr></thead>
+  <tbody>{% for p in payments %}
+    <tr><td>{{ p.paid_on|date:"d M Y" }}</td>
+      <td><a class="tlink" href="{% url 'expense_detail' p.expense.pk %}">{{ p.expense.name }}</a></td>
+      <td><span class="pill" style="--c:{{ p.expense.category.color }}">{{ p.expense.category.icon }} {{ p.expense.category.name }}</span></td>
+      <td>{{ p.due_date|date:"d M Y" }}</td><td class="muted">{{ p.note|default:"—" }}</td><td class="r"><b>{{ p.amount|money }}</b></td></tr>{% endfor %}</tbody>
+  <tfoot><tr><td colspan="5">Total</td><td class="r"><b>{{ total|money }}</b></td></tr></tfoot>
+</table></div></div>
+{% else %}
+<section class="empty card"><div class="empty-art"><span class="dtile idle"><b>—</b><i>0</i></span></div>
+  <h2>{% if filtered %}No payments match{% else %}No payments yet{% endif %}</h2>
+  <p>{% if filtered %}Widen the date range or clear the filters.{% else %}When you mark an expense as paid, it's logged here.{% endif %}</p></section>
+{% endif %}
+{% endblock %}
