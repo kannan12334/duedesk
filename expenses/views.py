@@ -20,7 +20,7 @@ ZERO = Decimal("0.00")
 
 
 def redirect_back(request, default_page):
-    """After an action, go back to the page the user came from."""
+  
     next_address = request.POST.get("next", "")
     if next_address:
         if url_has_allowed_host_and_scheme(next_address, allowed_hosts={request.get_host()}):
@@ -29,7 +29,7 @@ def redirect_back(request, default_page):
 
 
 def read_date(text):
-    """Turn '2026-05-20' into a date. Returns None if the text is empty or wrong."""
+    
     if text == "":
         return None
     try:
@@ -47,7 +47,7 @@ def get_row_monthly(row):
 
 
 def get_category_breakdown(active_expenses):
-    """Add up the cost of the expenses category by category."""
+   
     totals_by_category = {}
 
     for expense in active_expenses:
@@ -81,7 +81,7 @@ def get_category_breakdown(active_expenses):
 
 
 def make_category_chart_data(breakdown):
-    """Lists that Chart.js can read for the doughnut chart."""
+    
     labels = []
     values = []
     colors = []
@@ -93,7 +93,7 @@ def make_category_chart_data(breakdown):
 
 
 def get_monthly_payment_totals(user, how_many_months):
-    """Total paid in each of the last N months (used for the bar chart)."""
+    
     this_month_start = timezone.localdate().replace(day=1)
     labels = []
     values = []
@@ -256,7 +256,6 @@ def expense_detail(request, pk):
 
 
 def get_category_info():
-    """Category names and colours, used by the live preview in the form."""
     category_info = {}
     for category in Category.objects.all():
         category_info[str(category.pk)] = {"label": str(category), "color": category.color}
