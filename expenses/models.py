@@ -39,11 +39,7 @@ MONTHS_PER_PAYMENT = {
 
 
 def add_months(start_date, months):
-    """Return start_date moved forward (or backward) by some months.
-
-    Example: add_months(date(2026, 1, 31), 1) -> 28 Feb 2026
-    (the day is reduced if the new month is shorter)
-    """
+    
     month_number = start_date.month - 1 + months
     new_year = start_date.year + month_number // 12
     new_month = month_number % 12 + 1
@@ -120,7 +116,7 @@ class RecurringExpense(models.Model):
 
     @property
     def due_state(self):
-        """A short word used by the CSS to colour the date tile and chip."""
+       
         if self.is_active is False:
             return "idle"
         days = self.days_until_due
@@ -135,7 +131,6 @@ class RecurringExpense(models.Model):
 
     @property
     def due_text(self):
-        """Text such as 'Due in 5 days' shown next to each expense."""
         if self.is_active is False:
             return self.get_status_display()
         days = self.days_until_due
@@ -153,7 +148,7 @@ class RecurringExpense(models.Model):
 
 
     def mark_paid(self, amount, paid_on, note=""):
-        """Save a Payment and move the due date to the next cycle."""
+        
         Payment.objects.create(
             expense=self,
             amount=amount,
@@ -166,11 +161,7 @@ class RecurringExpense(models.Model):
         self.save()
 
     def resume(self):
-        """Make a paused expense active again.
-
-        If the due date passed while it was paused, keep moving it forward
-        until it is today or in the future.
-        """
+     
         today = timezone.localdate()
         while self.next_due_date < today:
             self.next_due_date = self.date_after(self.next_due_date)
