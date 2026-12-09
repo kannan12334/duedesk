@@ -7,7 +7,7 @@ from .models import RecurringExpense
 
 
 def find_expenses_to_remind(user=None, force=False):
-    """Return a dictionary: {user: [expenses that need a reminder]}"""
+   
     today = timezone.localdate()
 
     expenses = RecurringExpense.objects.filter(status="active", email_reminder=True)
@@ -33,7 +33,7 @@ def find_expenses_to_remind(user=None, force=False):
 
 
 def send_reminders(user=None, force=False):
-    """Send one email per person. Returns (emails_sent, payments_included)."""
+   
     today = timezone.localdate()
     emails_sent = 0
     payments_included = 0
